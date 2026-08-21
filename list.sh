@@ -87,6 +87,14 @@ print_header() {
     echo
 }
 
+print_quick_help() {
+    echo -e "${DIM}${GRAY}How to use:${RESET}"
+    echo -e "${DIM}${GRAY}  - Pick the number shown at the left of a config name${RESET}"
+    echo -e "${DIM}${GRAY}  - Use ${GREEN}e${RESET}${DIM}${GRAY} to enable, ${YELLOW}d${RESET}${DIM}${GRAY} to disable, ${CYAN}ed${RESET}${DIM}${GRAY} to edit, ${YELLOW}r${RESET}${DIM}${GRAY} to remove${RESET}"
+    echo -e "${DIM}${GRAY}  - Use ${GREEN}a${RESET}${DIM}${GRAY} to add a new config, or ${YELLOW}0${RESET}${DIM}${GRAY} to exit${RESET}"
+    echo
+}
+
 print_grid() {
     local left_name=$1
     local middle_name=$2
@@ -153,6 +161,7 @@ list_configs() {
 
     print_header
     print_grid local_lines test_lines other_lines
+    print_quick_help
 
     echo
     echo -e "${GREEN}a${RESET}. Add a new configuration"

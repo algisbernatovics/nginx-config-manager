@@ -1,21 +1,52 @@
 # Nginx Configuration Manager
 
-Terminal menu for managing Nginx `sites-available` and `sites-enabled`.
+Small Bash UI for working with Nginx site configs under:
 
-## What it does
+- `/etc/nginx/sites-available`
+- `/etc/nginx/sites-enabled`
 
-- Lists configs in three blocks: `.local`, `.test`, and everything else
-- Highlights enabled and disabled entries with color
-- Enables, disables, edits, removes, and creates configs
-- Restarts Nginx after config changes
+It is meant for local server maintenance and for quickly enabling, disabling, editing, or removing site configs without manually switching between directories.
+
+## What It Shows
+
+The menu groups `sites-available` into three columns:
+
+- Left: configs ending in `.local`
+- Middle: configs ending in `.test`
+- Right: everything else
+
+Each row shows:
+
+- the menu number to select
+- whether the config is currently enabled or disabled
+- the config file name
+
+The number is global across all visible configs. Select that number, then choose the action you want.
+
+## Typical Workflow
+
+1. Run the script.
+2. Find the config in the correct column.
+3. Enter its number.
+4. Choose one of the available actions:
+   - `e` to enable
+   - `d` to disable
+   - `ed` to edit
+   - `r` to remove a disabled config
+   - `a` to add a new config
+   - `0` to exit
 
 ## Requirements
 
 - Bash
 - Nginx
-- `sudo` access to manage `/etc/nginx/sites-available` and `/etc/nginx/sites-enabled`
+- `sudo` access for `/etc/nginx/sites-available` and `/etc/nginx/sites-enabled`
 
-## Run
+Optional but useful:
+
+- `nano` or another editor set in `EDITOR` or `VISUAL`
+
+## Run It
 
 ```bash
 cd /home/algis/Documents/Ino/tools/nginx-conf-manager
@@ -23,16 +54,61 @@ chmod +x main.sh
 ./main.sh
 ```
 
-## Layout
+## Files In The Repo
 
-- Left column: `.local` configs
-- Middle column: `.test` configs
-- Right column: all other configs
+- `main.sh` starts the menu loop.
+- `list.sh` collects configs and prints the colored three-column menu.
+- `choice.sh` handles selection and the action prompt.
+- `enable.sh` creates the enabled symlink and restarts Nginx.
+- `disable.sh` removes the enabled symlink and restarts Nginx.
+- `edit.sh` opens the config in your editor and restarts Nginx after close.
+- `remove.sh` deletes disabled configs only.
+- `add.sh` creates a new config template.
+- `config.sh` stores paths, colors, and helper functions.
 
-Each entry shows whether it is enabled or disabled.
+## Config Naming Rules
+
+The menu is designed to make these naming conventions obvious:
+
+- `.local` usually means the main local site config
+- `.test` usually means the test/staging config
+- other names are treated as legacy or special-case configs
+
+If a config is already enabled, the menu shows it as `[ON]`.
+If it is only present in `sites-available`, the menu shows it as `[OFF]`.
+
+## Creating A New Config
+
+When you choose `a`, the script creates a basic PHP site template with:
+
+- `server_name <name> <name>.local`
+- `/var/www/<name>/public` as the root
+- PHP routed through `php8.2-fpm`
+
+Adjust the generated file if the site needs a different root, port, PHP version, or reverse proxy setup.
+
+## Safe Usage Notes
+
+- Disable a config before removing it.
+- If `edit` or `enable` points to a missing file, check whether the config was already moved to the backup folder.
+- If you see a symlink in `sites-enabled` but the target file is gone, remove the stale link.
+- Run `nginx -t` before reloading if you make manual changes outside this tool.
+
+## Suggested Team Workflow
+
+For a teammate:
+
+- Use the menu for routine enable/disable/edit operations.
+- Keep `.local` and `.test` naming consistent.
+- Move retired configs into the backup folder instead of deleting them by hand if you want a rollback path.
+- Prefer editing through this tool so Nginx is restarted consistently.
+
+## Troubleshooting
+
+- If the list looks stale, refresh the shell and rerun the script.
+- If an enabled entry still appears as `[OFF]`, the symlink may be broken.
+- If a config does not show up, confirm it is in `sites-available` and not in the backup folder.
 
 ## Notes
 
-- `add.sh` creates a basic PHP server block for a new site.
-- `edit.sh` uses `EDITOR` or `VISUAL`, with `nano` as fallback.
-- `remove.sh` only removes disabled configs.
+This tool is intentionally simple Bash. It is not a full Nginx manager daemon; it just wraps the filesystem operations and restarts Nginx when needed.
