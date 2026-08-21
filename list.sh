@@ -95,7 +95,8 @@ print_grid() {
     local -n middle_block="$middle_name"
     local -n right_block="$right_name"
 
-    local col_width=42
+    local col_width=54
+    local gutter="        "
     local header_local
     local header_test
     local header_other
@@ -110,10 +111,12 @@ print_grid() {
     rule_test=$(printf '%b' "${GRAY}------------------------${RESET}")
     rule_other=$(printf '%b' "${GRAY}------------------------${RESET}")
 
-    printf "%-${col_width}s %-${col_width}s %-${col_width}s\n" "$header_local" "$header_test" "$header_other"
-    printf "%-${col_width}s %-${col_width}s %-${col_width}s\n" \
+    printf "%-${col_width}s%s%-${col_width}s%s%-${col_width}s\n" "$header_local" "$gutter" "$header_test" "$gutter" "$header_other"
+    printf "%-${col_width}s%s%-${col_width}s%s%-${col_width}s\n" \
         "$rule_local" \
+        "$gutter" \
         "$rule_test" \
+        "$gutter" \
         "$rule_other"
 
     local max_rows=${#left_block[@]}
@@ -126,9 +129,11 @@ print_grid() {
 
     local row
     for ((row=0; row<max_rows; row++)); do
-        printf "%-${col_width}s %-${col_width}s %-${col_width}s\n" \
+        printf "%-${col_width}s%s%-${col_width}s%s%-${col_width}s\n" \
             "${left_block[row]:-}" \
+            "$gutter" \
             "${middle_block[row]:-}" \
+            "$gutter" \
             "${right_block[row]:-}"
     done
 }
