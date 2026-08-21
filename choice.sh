@@ -1,6 +1,6 @@
 get_user_choice() {
     while true; do
-        read -p "Enter the number of the configuration): " CHOICE
+        read -p "Select a configuration number, a to add, or 0 to exit: " CHOICE
 
         # Check if the choice is valid
         if [[ "$CHOICE" =~ ^[0-9]+$ ]] && [ "$CHOICE" -ge 0 ]; then
@@ -10,7 +10,7 @@ get_user_choice() {
             echo "$CHOICE"
             return
         else
-            echo "Invalid choice.\nPlease enter a valid number,\n'-0' to exit,\n'a' to add a new configuration."
+            echo -e "Invalid choice.\nEnter a positive number, 0 to exit, or a to add a new configuration."
         fi
     done
 }
@@ -28,15 +28,26 @@ elif [ "$CHOICE" = "a" ]; then
     exit 0
 fi
 
-# Get the selected configuration from all_configs array based on CHOICE
-selected_config=$(echo "$all_configs" | sed -n "${CHOICE}p")
+if [ "${#all_configs[@]}" -eq 0 ]; then
+    echo -e "${YELLOW}No configurations available.${RESET}"
+    exit 0
+fi
+
+if [ "$CHOICE" -lt 1 ] || [ "$CHOICE" -gt "${#all_configs[@]}" ]; then
+    echo -e "${RED}Invalid selection.${RESET}"
+    exit 1
+fi
+
+selected_config="${all_configs[$((CHOICE - 1))]}"
 
 # Check if the selected configuration is enabled or available and take appropriate action
-if echo "$enabled_configs" | grep -q "\b$selected_config\b"; then
+if is_enabled_config "$selected_config"; then
     # Configuration is enabled, prompt to disable or edit
     while true; do
-echo -e "\nConfiguration $selected_config is available.\n\n- Edit it (ed)\n- Disable it (d)?\n"
-        read -p "(ed/d):" ACTION
+        echo -e "\n${GREEN}Configuration $selected_config is enabled.${RESET}\n"
+        echo -e "  ${CYAN}ed${RESET}  Edit it"
+        echo -e "  ${YELLOW}d${RESET}   Disable it"
+        read -p "Action (ed/d): " ACTION
            echo -e "\n"
         if [[ "$ACTION" == "d" ]]; then
             disable_config "$selected_config"
@@ -48,14 +59,17 @@ echo -e "\nConfiguration $selected_config is available.\n\n- Edit it (ed)\n- Dis
         echo "Exiting."
         exit 0
         else
-            echo -e "Invalid action. Please enter\n\n'd' to disable or\n'e' to edit.\n"
+            echo -e "Invalid action. Please enter 'd' to disable or 'ed' to edit.\n"
         fi
     done
 else
     # Configuration is available, prompt to enable, edit, or remove
     while true; do
-   echo -e "\nConfiguration $selected_config is available.\n\n- Edit it (ed)\n- Remove it (r)?\n- Enable it (e)\n"
-        read -p "(ed/r/e):" ACTION
+        echo -e "\n${MAGENTA}Configuration $selected_config is available.${RESET}\n"
+        echo -e "  ${CYAN}ed${RESET}  Edit it"
+        echo -e "  ${YELLOW}r${RESET}   Remove it"
+        echo -e "  ${GREEN}e${RESET}   Enable it"
+        read -p "Action (ed/r/e): " ACTION
         echo -e "\n"
         if [[ "$ACTION" == "e" ]]; then
             enable_config "$selected_config"
@@ -70,7 +84,7 @@ else
         echo "Exiting."
         exit 0
         else
-            echo -e "Invalid action. Please enter\n\n'e' to enable,\n'ed' to edit, or\n'r' to remove.\n"
+            echo -e "Invalid action. Please enter 'e' to enable, 'ed' to edit, or 'r' to remove.\n"
         fi
     done
 fi

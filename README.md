@@ -1,62 +1,38 @@
-# Nginx Configuration Manager Script
+# Nginx Configuration Manager
 
-This script provides a simple command-line interface (CLI) for managing Nginx server configurations in the directories `/etc/nginx/sites-available` (available configurations) and `/etc/nginx/sites-enabled` (enabled configurations).
+Terminal menu for managing Nginx `sites-available` and `sites-enabled`.
 
-## Features
+## What it does
 
-- List all available and enabled Nginx configurations.
-- Enable, disable, edit, and remove Nginx configurations.
-- Add new Nginx configurations easily through the CLI.
+- Lists configs in three blocks: `.local`, `.test`, and everything else
+- Highlights enabled and disabled entries with color
+- Enables, disables, edits, removes, and creates configs
+- Restarts Nginx after config changes
 
 ## Requirements
 
-- Bash (Bourne Again Shell)
-- Nginx installed and configured
-- Sudo privileges to manage Nginx configurations
+- Bash
+- Nginx
+- `sudo` access to manage `/etc/nginx/sites-available` and `/etc/nginx/sites-enabled`
 
-## Features
+## Run
 
-  - Manage Nginx configurations.
-  - Enable or disable configurations.
-  - Edit or remove existing configurations.
-  - Add new configurations.
-  - Automatically restart Nginx after enabling configuration.
+```bash
+cd /home/algis/Documents/Ino/tools/nginx-conf-manager
+chmod +x main.sh
+./main.sh
+```
 
-## Requirements 
+## Layout
 
-  - Nginx installed on your system.
-  - The script assumes standard Nginx configuration file naming and directory conventions (sites-available and sites-enabled).
-    
-## Usage
+- Left column: `.local` configs
+- Middle column: `.test` configs
+- Right column: all other configs
 
-  1. **Clone the repository**:
-     ```bash
-     git clone https://github.com/algisbernatovics/nginx-conf-manager.git
-     ```
-  2. **Make the script executable**:
-     ```bash
-     cd nginx-conf-manager
-     chmod +x nginx-conf-manager.sh
-     ```
-  3. **Run the script**:
-     ```bash
-     ./nginx-conf-manager.sh
-     ```
-  4. **Follow the on-screen prompts**:
-     - Enter the number corresponding to the configuration you want to manage.
-     - Choose to enable, disable, edit, or remove the configuration.
-     - To add a new configuration, select `a` and enter the name of the new configuration file.
+Each entry shows whether it is enabled or disabled.
 
-- **Example**:
-  ```bash
-  # List configurations
-  ./nginx-conf-manager.sh
+## Notes
 
-  # Enable a configuration
-  Enter the number of the configuration to enable/disable/edit/remove/add (0 to exit, a to add a new configuration): 1
-  Configuration example.com is available. Do you want to enable it (e), edit it (d), or remove it (r)? (e/d/r): e
-
-  # Add a new configuration
-  Enter the number of the configuration to enable/disable/edit/remove/add (0 to exit, a to add a new configuration): a
-  Enter the name of the new configuration file: new_site.conf
-  Created new configuration testsite.com
+- `add.sh` creates a basic PHP server block for a new site.
+- `edit.sh` uses `EDITOR` or `VISUAL`, with `nano` as fallback.
+- `remove.sh` only removes disabled configs.
