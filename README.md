@@ -9,11 +9,12 @@ It is meant for local server maintenance and for quickly enabling, disabling, ed
 
 ## What It Shows
 
-The menu groups `sites-available` into three columns:
+The menu groups `sites-available` into four columns on one row: `.local` | `.test` | `.legacy` | other. Column width adapts to your terminal; long names truncate with `…`.
 
-- Left: configs ending in `.local`
-- Middle: configs ending in `.test`
-- Right: everything else
+- `.local` — standalone host projects under `/var/www/{project}`
+- `.test` — new ai-* stack apps (Go backend + Next.js)
+- `.legacy` — legacy PHP sites inside `/var/www/ai-*`
+- other — special-case configs without those suffixes
 
 Each row shows:
 
@@ -57,7 +58,7 @@ chmod +x main.sh
 ## Files In The Repo
 
 - `main.sh` starts the menu loop.
-- `list.sh` collects configs and prints the colored three-column menu.
+- `list.sh` collects configs and prints the colored four-column menu.
 - `choice.sh` handles selection and the action prompt.
 - `enable.sh` creates the enabled symlink and restarts Nginx.
 - `disable.sh` removes the enabled symlink and restarts Nginx.
@@ -70,9 +71,10 @@ chmod +x main.sh
 
 The menu is designed to make these naming conventions obvious:
 
-- `.local` usually means the main local site config
-- `.test` usually means the test/staging config
-- other names are treated as legacy or special-case configs
+- `.local` — host project vhost (`/var/www/{project}`)
+- `.test` — ai-* migrated stack (web/admin/api proxies)
+- `.legacy` — ai-* legacy PHP/CMS site
+- other names are special-case configs
 
 If a config is already enabled, the menu shows it as `[ON]`.
 If it is only present in `sites-available`, the menu shows it as `[OFF]`.
@@ -99,7 +101,7 @@ Adjust the generated file if the site needs a different root, port, PHP version,
 For a teammate:
 
 - Use the menu for routine enable/disable/edit operations.
-- Keep `.local` and `.test` naming consistent.
+- Keep `.local`, `.test`, and `.legacy` naming consistent.
 - Move retired configs into the backup folder instead of deleting them by hand if you want a rollback path.
 - Prefer editing through this tool so Nginx is restarted consistently.
 
